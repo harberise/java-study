@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>96 週溫習清單 · ISWT 兼讀</title>
+    <style>
+        :root{--red:#b5121b;--ink:#1c1c1e;--muted:#6e6e73;--line:#e5e5ea;--bg:#f7f7f9;--card:#fff;--hl:#fff4f4}
+        *{box-sizing:border-box}
+        body{margin:0;background:var(--bg);color:var(--ink);
+            font:16px/1.6 -apple-system,"PingFang HK","Noto Sans TC",system-ui,sans-serif}
+        header{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.94);
+            backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px}
+        h1{font-size:17px;margin:0 0 8px}
+        .bar{height:8px;background:#e9e9ee;border-radius:99px;overflow:hidden}
+        .bar>i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+        .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;
+            font-size:13px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+        .meta label{display:flex;align-items:center;gap:6px}
+        input[type=date]{border:1px solid var(--line);background:#fff;border-radius:8px;
+            padding:3px 6px;font-size:13px;color:var(--ink)}
+        button{border:1px solid var(--line);background:#fff;border-radius:8px;
+            padding:4px 10px;font-size:13px;color:var(--muted)}
+        main{max-width:760px;margin:0 auto;padding:16px 12px 96px}
+        .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);
+            border-radius:10px;padding:12px 14px;margin:12px 0 18px}
+        .note p{margin:6px 0;font-size:13.5px;color:var(--muted)}
+        .note b{color:var(--ink)}
+        details.ms{background:var(--card);border:1px solid var(--line);border-radius:12px;
+            padding:10px 14px;margin:0 0 22px}
+        details.ms summary{cursor:pointer;font-size:14.5px;font-weight:600;color:var(--red)}
+        details.ms ul{margin:10px 0 4px;padding-left:20px}
+        details.ms li{font-size:13.5px;color:var(--muted);margin:6px 0}
+        details.ms li b{color:var(--ink)}
+        .phase{margin:30px 0 10px}
+        .phase h2{color:var(--red);font-size:15.5px;letter-spacing:.4px;margin:0 0 3px}
+        .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+        .week{background:var(--card);border:1px solid var(--line);border-radius:14px;
+            padding:14px 16px;margin:0 0 10px}
+        .week.now{border-color:var(--red);background:var(--hl)}
+        .week h3{font-size:15.5px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+        .wnum{color:var(--red);font-size:12px;font-weight:700}
+        .wdate{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:auto}
+        .badge{background:var(--red);color:#fff;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600}
+        .task{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed #eee;cursor:pointer}
+        .task:first-of-type{border-top:0}
+        .task input{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:0 0 20px;
+            border:1.5px solid #c7c7cc;border-radius:6px;margin:1px 0 0;position:relative}
+        .task input:checked{background:var(--red);border-color:var(--red)}
+        .task input:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;
+            border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+        .task input:checked+span{text-decoration:line-through;color:#a1a1a6}
+        .out{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+        @media (prefers-color-scheme:dark){
+            :root{--ink:#f2f2f7;--muted:#98989d;--line:#2c2c2e;--bg:#000;--card:#1c1c1e;--hl:#2a1416}
+            header{background:rgba(20,20,22,.94)}
+            button,input[type=date]{background:#2c2c2e;color:#f2f2f7}
+            .bar{background:#2c2c2e}
+            .task{border-top-color:#2c2c2e}
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>96 週溫習清單 · ISWT 兼讀</h1>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="meta">
+        <span id="txt">0 / 0</span>
+        <label>開始日 <input type="date" id="start"></label>
+        <button id="reset">重設</button>
+    </div>
+</header>
+<main>
+
+    <div class="note">
+        <p><b>怎麼用這份表</b>：每週 3 個任務、約 5–6 小時。<b>落後不要跳過</b>，直接用下一個「整合」週補上。</p>
+        <p><b>10 個整合週</b>（W12 / 24 / 36 / 46 / 54 / 62 / 70 / 78 / 88 / 96）：進度正常就用來做產出與加深，落後就用來補課。</p>
+        <p><b>時間對位</b>：以 2027-01-04 開學計，2028 年 9 月入學約在 W88，所以 W89–W96 屬開學後並行，負荷已刻意調低。</p>
+    </div>
+
+    <details class="ms">
+        <summary>申請里程碑（與溫習並行，共 6 個檢查點）</summary>
+        <ul>
+            <li><b>W1（2027-01）</b>　致電 3746 0900：確認工程副學士是否接受、要補哪幾科基礎科、2028/29 申請開放日期</li>
+            <li><b>W8（2027-02）</b>　索取正式成績單，確認上面有英語授課（medium of instruction）註明</li>
+            <li><b>W44（2027-11）</b>　整理申請文件包：證書、成績單、CV、GitHub 連結</li>
+            <li><b>W54（2028-01）</b>　留意官網 2028/29 申請開放，一開放即交（先到先得、額滿即止）</li>
+            <li><b>W62（2028-03）</b>　跟進申請狀態；如需面試，準備 3 分鐘自我介紹</li>
+            <li><b>W78（2028-06）</b>　確認取錄、註冊、學費與上課時間表</li>
+        </ul>
+    </details>
+
+    <section class="phase">
+        <h2>階段一｜Java 基礎與 OOP</h2>
+        <p class="sub">W1–W12 ｜ 對應：Computer Programming（基礎科）、Advanced Information Systems Development</p>
+        <article class="week" data-w="1"><h3><span class="wnum">W1</span>Lesson 4 驗收與環境<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w1-1"><span>口頭講解 Lesson4MethodPractice 每個方法的 signature、回傳型別、參數為何用陣列（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w1-2"><span>不看筆記重寫 square / isEven / bigger / sumArray / contains 五題（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w1-3"><span>安裝 Git、開 GitHub repo、第一次 commit（1.5h）</span></label>
+            <p class="out">產出：GitHub 第一個 commit + 弱點清單</p></article>
+        <article class="week" data-w="2"><h3><span class="wnum">W2</span>由 method 到 class<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w2-1"><span>為甚麼需要 class：把資料與行為綁在一起（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w2-2"><span>寫 Student class：3 個欄位 + 2 個方法，建立 2 個物件（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w2-3"><span>驗證兩個物件的欄位互不影響（1.5h）</span></label>
+            <p class="out">產出：Student.java，兩個物件各自改值</p></article>
+        <article class="week" data-w="3"><h3><span class="wnum">W3</span>物件與參考<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w3-1"><span>new 做了甚麼、參考變數與物件本體的分別（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w3-2"><span>物件比較：== 與 .equals 的分別（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w3-3"><span>練習：兩個變數指向同一物件，改一個看另一個（1.5h）</span></label>
+            <p class="out">產出：能畫出參考圖並解釋 null 與別名</p></article>
+        <article class="week" data-w="4"><h3><span class="wnum">W4</span>constructor<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w4-1"><span>預設 constructor 與自訂 constructor 的分別（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w4-2"><span>constructor 多載：不同參數列表（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w4-3"><span>用 constructor 保證物件一建立就有效（2h）</span></label>
+            <p class="out">產出：兩個 constructor，能說明何時用哪個</p></article>
+        <article class="week" data-w="5"><h3><span class="wnum">W5</span>封裝<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w5-1"><span>private 欄位 + public getter / setter（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w5-2"><span>為甚麼不全部 public：驗證與不變量（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w5-3"><span>在 setter 加驗證（年齡不可為負）（1.5h）</span></label>
+            <p class="out">產出：setAge 會拒絕負數</p></article>
+        <article class="week" data-w="6"><h3><span class="wnum">W6</span>static<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w6-1"><span>static 變數屬於類、不屬於物件（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w6-2"><span>static 方法與實例方法的分別（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w6-3"><span>為甚麼 main 是 static（2h）</span></label>
+            <p class="out">產出：用 static 計數器統計建立了幾個物件</p></article>
+        <article class="week" data-w="7"><h3><span class="wnum">W7</span>繼承<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w7-1"><span>extends、super、override（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w7-2"><span>子類別如何重用父類別的欄位與方法（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w7-3"><span>練習：Person → Student / Teacher 兩層架構（1.5h）</span></label>
+            <p class="out">產出：兩層繼承架構</p></article>
+        <article class="week" data-w="8"><h3><span class="wnum">W8</span>多型與 abstract<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w8-1"><span>多型的意義：同一方法呼叫、不同行為（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w8-2"><span>abstract class 與 abstract method（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w8-3"><span>用父類別陣列存放不同子類別並走訪（1.5h）</span></label>
+            <p class="out">產出：迴圈走父類別陣列，各物件行為不同</p></article>
+        <article class="week" data-w="9"><h3><span class="wnum">W9</span>interface 與 composition<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w9-1"><span>interface 定義行為契約（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w9-2"><span>implements 與多重實作（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w9-3"><span>composition：has-a 與 is-a 的取捨（2h）</span></label>
+            <p class="out">產出：設計一個 Borrowable interface</p></article>
+        <article class="week" data-w="10"><h3><span class="wnum">W10</span>Collections<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w10-1"><span>ArrayList 基本操作（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w10-2"><span>HashMap 鍵值對（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w10-3"><span>用 List 取代固定陣列重寫舊練習（1.5h）</span></label>
+            <p class="out">產出：用 ArrayList / HashMap 管理資料</p></article>
+        <article class="week" data-w="11"><h3><span class="wnum">W11</span>例外與檔案<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w11-1"><span>try / catch / finally、checked 與 unchecked（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w11-2"><span>自訂 exception（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w11-3"><span>檔案讀寫（Files / BufferedReader）（2h）</span></label>
+            <p class="out">產出：讀寫文字檔，格式錯誤時拋自訂 exception</p></article>
+        <article class="week" data-w="12"><h3><span class="wnum">W12</span>整合與圖書館系統<span class="badge">整合</span><span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w12-1"><span>補齊 W1–W11 落後任務（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w12-2"><span>圖書館借還系統 v1（終端機版，class + Collections + 例外）（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w12-3"><span>重構 + 寫 README（1.5h）</span></label>
+            <p class="out">產出：可新增 / 借出 / 歸還的終端機系統 + README</p></article>
+    </section>
+
+    <section class="phase">
+        <h2>階段二｜HTML / CSS / JavaScript</h2>
+        <p class="sub">W13–W24 ｜ 對應：Web Systems and Technologies、Web Application Development and Management</p>
+        <article class="week" data-w="13"><h3><span class="wnum">W13</span>HTML 語意<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w13-1"><span>header / nav / main / section / article / footer（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w13-2"><span>標題層級與文件大綱（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w13-3"><span>寫項目首頁骨架（2.5h）</span></label>
+            <p class="out">產出：首頁 HTML 骨架</p></article>
+        <article class="week" data-w="14"><h3><span class="wnum">W14</span>表單與無障礙<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w14-1"><span>form、input 類型、label 關聯（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w14-2"><span>基本無障礙：alt、對比、鍵盤操作（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w14-3"><span>做一個註冊表單（2h）</span></label>
+            <p class="out">產出：可用的註冊表單</p></article>
+        <article class="week" data-w="15"><h3><span class="wnum">W15</span>盒模型<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w15-1"><span>box model：content / padding / border / margin（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w15-2"><span>box-sizing 與常見版面陷阱（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w15-3"><span>為首頁加上一致的間距（2h）</span></label>
+            <p class="out">產出：首頁有正確留白</p></article>
+        <article class="week" data-w="16"><h3><span class="wnum">W16</span>Flexbox<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w16-1"><span>flex 容器與項目、主軸與交叉軸（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w16-2"><span>justify-content / align-items / gap（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w16-3"><span>做導航列與卡片列（1.5h）</span></label>
+            <p class="out">產出：導航 + 卡片排版</p></article>
+        <article class="week" data-w="17"><h3><span class="wnum">W17</span>Grid<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w17-1"><span>grid 容器、欄列定義、fr 單位（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w17-2"><span>grid-area 與自動排列（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w17-3"><span>兩欄版面：側欄 + 內容（2h）</span></label>
+            <p class="out">產出：Grid 版面完成</p></article>
+        <article class="week" data-w="18"><h3><span class="wnum">W18</span>響應式<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w18-1"><span>media query 與斷點選擇（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w18-2"><span>mobile-first 寫法（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w18-3"><span>修正手機版問題（1.5h）</span></label>
+            <p class="out">產出：手機與桌面都正常</p></article>
+        <article class="week" data-w="19"><h3><span class="wnum">W19</span>設計系統<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w19-1"><span>CSS 自訂變數：顏色 / 字型 / 間距（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w19-2"><span>統一按鈕、卡片、表單樣式（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w19-3"><span>套用到全站（2h）</span></label>
+            <p class="out">產出：一致的視覺樣式</p></article>
+        <article class="week" data-w="20"><h3><span class="wnum">W20</span>部署靜態站<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w20-1"><span>Git 分支與 GitHub Pages 概念（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w20-2"><span>部署到 GitHub Pages（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w20-3"><span>檢查線上版本與快取問題（1.5h）</span></label>
+            <p class="out">產出：公開的靜態網站網址</p></article>
+        <article class="week" data-w="21"><h3><span class="wnum">W21</span>JS 基礎<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w21-1"><span>變數、型別、運算子、函式（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w21-2"><span>陣列與物件（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w21-3"><span>20 題小練習（1.5h）</span></label>
+            <p class="out">產出：20 題完成</p></article>
+        <article class="week" data-w="22"><h3><span class="wnum">W22</span>DOM 與事件<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w22-1"><span>querySelector / textContent / classList（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w22-2"><span>addEventListener 與事件物件（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w22-3"><span>首頁加篩選功能（1.5h）</span></label>
+            <p class="out">產出：可互動的首頁</p></article>
+        <article class="week" data-w="23"><h3><span class="wnum">W23</span>ES6 與 fetch<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w23-1"><span>箭頭函式、解構、模板字串、模組（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w23-2"><span>fetch 取公開 API（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w23-3"><span>把資料渲染成卡片（2h）</span></label>
+            <p class="out">產出：從 API 取資料並顯示</p></article>
+        <article class="week" data-w="24"><h3><span class="wnum">W24</span>非同步與前端收尾<span class="badge">整合</span><span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w24-1"><span>補齊 W13–W23 落後任務（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w24-2"><span>Promise / async await、loading / error / empty 三種狀態（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w24-3"><span>前端 v1 完成並重新部署（1.5h）</span></label>
+            <p class="out">產出：前端 v1 上線</p></article>
+    </section>
+
+    <section class="phase">
+        <h2>階段三｜SQL、資料庫與統計</h2>
+        <p class="sub">W25–W36 ｜ 對應：Database Technologies and Management、Introduction to Probability and Statistics（基礎科）</p>
+        <article class="week" data-w="25"><h3><span class="wnum">W25</span>SQL 基礎<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w25-1"><span>關聯式概念：table / row / column / 主鍵（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w25-2"><span>SELECT / WHERE / ORDER BY / LIMIT（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w25-3"><span>SQLBolt 第 1–6 課（2h）</span></label>
+            <p class="out">產出：完成 SQLBolt 前 6 課</p></article>
+        <article class="week" data-w="26"><h3><span class="wnum">W26</span>JOIN<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w26-1"><span>INNER JOIN 與 LEFT JOIN（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w26-2"><span>多表查詢思路：先想關聯欄（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w26-3"><span>SQLBolt 7–9 並自己出 3 題（1.5h）</span></label>
+            <p class="out">產出：能寫兩表與三表查詢</p></article>
+        <article class="week" data-w="27"><h3><span class="wnum">W27</span>聚合與分組<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w27-1"><span>COUNT / SUM / AVG / MIN / MAX（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w27-2"><span>GROUP BY 與 HAVING（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w27-3"><span>子查詢入門（2h）</span></label>
+            <p class="out">產出：用 SQL 回答 5 個統計問題</p></article>
+        <article class="week" data-w="28"><h3><span class="wnum">W28</span>資料庫設計<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w28-1"><span>一對多 / 多對多 / 外鍵約束（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w28-2"><span>設計圖書館系統的 schema（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w28-3"><span>畫 ER 圖（1.5h）</span></label>
+            <p class="out">產出：ER 圖 + schema</p></article>
+        <article class="week" data-w="29"><h3><span class="wnum">W29</span>正規化<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w29-1"><span>1NF / 2NF / 3NF 各自解決甚麼問題（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w29-2"><span>過度正規化的代價（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w29-3"><span>檢查自己 schema 是否滿足 3NF（2h）</span></label>
+            <p class="out">產出：正規化檢查記錄</p></article>
+        <article class="week" data-w="30"><h3><span class="wnum">W30</span>MySQL 實作<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w30-1"><span>安裝 MySQL 與 GUI 工具（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w30-2"><span>建表 + 種子資料（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w30-3"><span>CRUD 練習（2h）</span></label>
+            <p class="out">產出：本機 MySQL 可 CRUD</p></article>
+        <article class="week" data-w="31"><h3><span class="wnum">W31</span>進階查詢與交易<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w31-1"><span>VIEW 與索引概念（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w31-2"><span>交易 transaction 與 ACID（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w31-3"><span>用 EXPLAIN 看查詢計畫（1.5h）</span></label>
+            <p class="out">產出：一個 VIEW + EXPLAIN 觀察筆記</p></article>
+        <article class="week" data-w="32"><h3><span class="wnum">W32</span>NoSQL 與 MongoDB<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w32-1"><span>關聯式與文件式資料庫的取捨（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w32-2"><span>MongoDB 安裝與基本 CRUD（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w32-3"><span>用 MongoDB 存一個結構彈性的資料（2h）</span></label>
+            <p class="out">產出：MongoDB 上完成 CRUD</p></article>
+        <article class="week" data-w="33"><h3><span class="wnum">W33</span>描述統計<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w33-1"><span>平均數 / 中位數 / 眾數 / 標準差（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w33-2"><span>分佈形狀與離群值的影響（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w33-3"><span>用 SQL 資料算統計量並對照手算（2h）</span></label>
+            <p class="out">產出：一份統計摘要</p></article>
+        <article class="week" data-w="34"><h3><span class="wnum">W34</span>概率基礎<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w34-1"><span>樣本空間、事件、條件概率（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w34-2"><span>獨立事件與乘法規則（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w34-3"><span>貝氏定理的直覺與一個實例（1.5h）</span></label>
+            <p class="out">產出：手算 10 題並核對答案</p></article>
+        <article class="week" data-w="35"><h3><span class="wnum">W35</span>推論統計<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w35-1"><span>常態分佈與 z 分數（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w35-2"><span>信賴區間（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w35-3"><span>假設檢定：p-value 是甚麼（1.5h）</span></label>
+            <p class="out">產出：能用非技術語言解釋 p-value</p></article>
+        <article class="week" data-w="36"><h3><span class="wnum">W36</span>SQL × 統計綜合<span class="badge">整合</span><span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w36-1"><span>補齊 W25–W35 落後任務（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w36-2"><span>用資料庫資料做完整分析：取數 → 統計 → 結論（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w36-3"><span>寫成一頁分析筆記（1.5h）</span></label>
+            <p class="out">產出：SQL + 統計綜合分析一頁</p></article>
+    </section>
+
+    <section class="phase">
+        <h2>階段四｜後端與 REST API</h2>
+        <p class="sub">W37–W46 ｜ 對應：Web Application Development and Management、Advanced Information Systems Development</p>
+        <article class="week" data-w="37"><h3><span class="wnum">W37</span>Node 基礎<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w37-1"><span>Node 是甚麼、npm、package.json（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w37-2"><span>內建模組 fs / path（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w37-3"><span>跑第一個 script（1.5h）</span></label>
+            <p class="out">產出：可執行的 Node script</p></article>
+        <article class="week" data-w="38"><h3><span class="wnum">W38</span>HTTP server<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w38-1"><span>用 http 模組建 server（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w38-2"><span>路由概念：依 path 回應（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w38-3"><span>用 curl 測試三個路由（1.5h）</span></label>
+            <p class="out">產出：3 個路由的 server</p></article>
+        <article class="week" data-w="39"><h3><span class="wnum">W39</span>Express<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w39-1"><span>Express 安裝與專案結構（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w39-2"><span>路由與 route 參數（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w39-3"><span>middleware 概念與順序（2h）</span></label>
+            <p class="out">產出：Express 專案骨架</p></article>
+        <article class="week" data-w="40"><h3><span class="wnum">W40</span>REST 設計<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w40-1"><span>資源導向設計、HTTP 動詞對應（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w40-2"><span>狀態碼的語義（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w40-3"><span>設計圖書館系統的 API 規格（2h）</span></label>
+            <p class="out">產出：API 規格文件（5 個 endpoint）</p></article>
+        <article class="week" data-w="41"><h3><span class="wnum">W41</span>接資料庫<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w41-1"><span>連線設定（mysql2 或 Prisma）（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w41-2"><span>把 CRUD 改成讀寫資料庫（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w41-3"><span>用 SQL 驗證資料真的寫入（1.5h）</span></label>
+            <p class="out">產出：API 讀真資料</p></article>
+        <article class="week" data-w="42"><h3><span class="wnum">W42</span>設定與環境<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w42-1"><span>.env 與環境變數（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w42-2"><span>區分開發與生產設定（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w42-3"><span>把密碼移出程式碼（2h）</span></label>
+            <p class="out">產出：可切換環境的設定</p></article>
+        <article class="week" data-w="43"><h3><span class="wnum">W43</span>驗證與錯誤處理<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w43-1"><span>輸入驗證與回應格式（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w43-2"><span>集中式錯誤處理 middleware（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w43-3"><span>統一的錯誤 JSON 結構（1.5h）</span></label>
+            <p class="out">產出：錯誤回應格式一致</p></article>
+        <article class="week" data-w="44"><h3><span class="wnum">W44</span>查詢與測試<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w44-1"><span>分頁 limit / offset（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w44-2"><span>排序與搜尋（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w44-3"><span>Postman / curl 建立測試清單（2h）</span></label>
+            <p class="out">產出：API 測試清單 10 條</p></article>
+        <article class="week" data-w="45"><h3><span class="wnum">W45</span>認證基礎<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w45-1"><span>註冊與登入流程概念（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w45-2"><span>密碼雜湊 bcrypt（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w45-3"><span>session 與 token 的取捨（1.5h）</span></label>
+            <p class="out">產出：可註冊與登入的 API</p></article>
+        <article class="week" data-w="46"><h3><span class="wnum">W46</span>前後端打通<span class="badge">整合</span><span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w46-1"><span>補齊 W37–W45 落後任務（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w46-2"><span>前端接自己的 API 並處理 CORS（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w46-3"><span>端到端測試一次全流程（2h）</span></label>
+            <p class="out">產出：前後端打通</p></article>
+    </section>
+
+    <section class="phase">
+        <h2>階段五｜網絡與部署</h2>
+        <p class="sub">W47–W54 ｜ 對應：Computer Network Administration</p>
+        <article class="week" data-w="47"><h3><span class="wnum">W47</span>HTTP 深入<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w47-1"><span>status code 分類、header、cookie（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w47-2"><span>DevTools Network 逐個欄位看（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w47-3"><span>用 curl 重現請求與回應（1.5h）</span></label>
+            <p class="out">產出：能讀懂任何一個請求</p></article>
+        <article class="week" data-w="48"><h3><span class="wnum">W48</span>DNS<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w48-1"><span>域名結構、遞迴與反覆查詢（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w48-2"><span>A / CNAME / MX / TXT 記錄（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w48-3"><span>nslookup 與 dig 練習（2h）</span></label>
+            <p class="out">產出：DNS 查詢筆記</p></article>
+        <article class="week" data-w="49"><h3><span class="wnum">W49</span>TCP/IP<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w49-1"><span>OSI 與 TCP/IP 模型對照（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w49-2"><span>port 與 socket（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w49-3"><span>三次握手與四次揮手（2h）</span></label>
+            <p class="out">產出：畫出一次連線的封包流程</p></article>
+        <article class="week" data-w="50"><h3><span class="wnum">W50</span>IP 與子網<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w50-1"><span>IPv4 位址、網絡位址與廣播位址（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w50-2"><span>subnet mask 與 CIDR（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w50-3"><span>手算 10 題子網劃分（1.5h）</span></label>
+            <p class="out">產出：子網計算 10 題全對</p></article>
+        <article class="week" data-w="51"><h3><span class="wnum">W51</span>路由與內網<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w51-1"><span>路由表與預設閘道（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w51-2"><span>NAT 與 DHCP（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w51-3"><span>VLAN 與交換機概念（1.5h）</span></label>
+            <p class="out">產出：畫出一個小型辦公室網絡圖</p></article>
+        <article class="week" data-w="52"><h3><span class="wnum">W52</span>診斷工具<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w52-1"><span>ping / traceroute / netstat / ipconfig（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w52-2"><span>用工具排查「連不上」的三個可能（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w52-3"><span>寫一份排查步驟清單（1.5h）</span></label>
+            <p class="out">產出：網絡排查 SOP 一頁</p></article>
+        <article class="week" data-w="53"><h3><span class="wnum">W53</span>Linux 與 SSH<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w53-1"><span>基本指令：ls / cd / cat / grep / chmod（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w53-2"><span>權限與使用者概念（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w53-3"><span>SSH 連線與金鑰（2h）</span></label>
+            <p class="out">產出：用 SSH 登入一台機器</p></article>
+        <article class="week" data-w="54"><h3><span class="wnum">W54</span>部署與架構圖<span class="badge">整合</span><span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w54-1"><span>補齊 W47–W53 落後任務（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w54-2"><span>部署後端（Render / Neon）與前端（Vercel）（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w54-3"><span>畫系統架構圖（2h）</span></label>
+            <p class="out">產出：全站上線 + 架構圖</p></article>
+    </section>
+
+    <section class="phase">
+        <h2>階段六｜資訊安全</h2>
+        <p class="sub">W55–W62 ｜ 對應：Computer Security</p>
+        <article class="week" data-w="55"><h3><span class="wnum">W55</span>安全思維<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w55-1"><span>CIA 三要素與威脅模型（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w55-2"><span>攻擊面與最小權限原則（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w55-3"><span>為自己的專案列攻擊面（2h）</span></label>
+            <p class="out">產出：攻擊面清單</p></article>
+        <article class="week" data-w="56"><h3><span class="wnum">W56</span>OWASP Top 10<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w56-1"><span>逐項認識十大風險（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w56-2"><span>對照自己專案哪些適用（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w56-3"><span>排優先次序（1.5h）</span></label>
+            <p class="out">產出：風險排序清單</p></article>
+        <article class="week" data-w="57"><h3><span class="wnum">W57</span>XSS<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w57-1"><span>反射型 / 儲存型 / DOM 型（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w57-2"><span>輸出轉義與 CSP（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w57-3"><span>在自己專案重現再修好（1.5h）</span></label>
+            <p class="out">產出：修好一個 XSS 問題</p></article>
+        <article class="week" data-w="58"><h3><span class="wnum">W58</span>注入攻擊<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w58-1"><span>SQL injection 原理（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w58-2"><span>參數化查詢與 ORM（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w58-3"><span>重現並修正（1.5h）</span></label>
+            <p class="out">產出：字串拼接查詢全部改用參數化</p></article>
+        <article class="week" data-w="59"><h3><span class="wnum">W59</span>認證與授權<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w59-1"><span>密碼儲存：salt + bcrypt（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w59-2"><span>session 與 JWT 的取捨（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w59-3"><span>越權存取（IDOR）與檢查（1.5h）</span></label>
+            <p class="out">產出：修好一個越權問題</p></article>
+        <article class="week" data-w="60"><h3><span class="wnum">W60</span>傳輸安全<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w60-1"><span>HTTPS 與 TLS 握手概念（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w60-2"><span>憑證與 HSTS（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w60-3"><span>檢查自己網站的安全標頭（2h）</span></label>
+            <p class="out">產出：加上基本安全標頭</p></article>
+        <article class="week" data-w="61"><h3><span class="wnum">W61</span>密鑰與依賴<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w61-1"><span>secrets 管理與輪換（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w61-2"><span>npm audit 與依賴更新（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w61-3"><span>檢查 git 歷史有沒有洩漏密碼（2h）</span></label>
+            <p class="out">產出：依賴掃描報告</p></article>
+        <article class="week" data-w="62"><h3><span class="wnum">W62</span>修補與清單<span class="badge">整合</span><span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w62-1"><span>補齊 W55–W61 落後任務（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w62-2"><span>修完至少 3 個漏洞（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w62-3"><span>寫安全檢查清單（2h）</span></label>
+            <p class="out">產出：安全清單 + 修補記錄</p></article>
+    </section>
+
+    <section class="phase">
+        <h2>階段七｜雲端運算</h2>
+        <p class="sub">W63–W70 ｜ 對應：Enterprise Cloud Computing</p>
+        <article class="week" data-w="63"><h3><span class="wnum">W63</span>雲端概念<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w63-1"><span>IaaS / PaaS / SaaS 與責任共擔（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w63-2"><span>區域與可用性區域（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w63-3"><span>對照自己的部署屬於哪一層（2h）</span></label>
+            <p class="out">產出：一頁雲端概念筆記</p></article>
+        <article class="week" data-w="64"><h3><span class="wnum">W64</span>AWS 入門<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w64-1"><span>開帳戶、免費層的範圍（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w64-2"><span>設 budget alarm 與根帳戶保護（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w64-3"><span>理解收費模式（1.5h）</span></label>
+            <p class="out">產出：AWS 帳戶 + 預算警報</p></article>
+        <article class="week" data-w="65"><h3><span class="wnum">W65</span>S3<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w65-1"><span>bucket 與物件、權限設定（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w65-2"><span>靜態網站託管（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w65-3"><span>把前端放上 S3（1.5h）</span></label>
+            <p class="out">產出：S3 上的網站</p></article>
+        <article class="week" data-w="66"><h3><span class="wnum">W66</span>EC2<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w66-1"><span>虛擬機概念與 instance type（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w66-2"><span>啟動 instance、設定安全組（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w66-3"><span>用 SSH 連上並跑起服務（2h）</span></label>
+            <p class="out">產出：EC2 上跑著的服務</p></article>
+        <article class="week" data-w="67"><h3><span class="wnum">W67</span>託管資料庫<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w67-1"><span>RDS 概念與備份策略（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w67-2"><span>用 Render / Neon 建 Postgres（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w67-3"><span>遷移資料（1.5h）</span></label>
+            <p class="out">產出：雲端資料庫可用</p></article>
+        <article class="week" data-w="68"><h3><span class="wnum">W68</span>IAM<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w68-1"><span>使用者、角色、政策（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w68-2"><span>最小權限實作（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w68-3"><span>不用根帳戶做日常操作（1.5h）</span></label>
+            <p class="out">產出：一個受限權限的 IAM 使用者</p></article>
+        <article class="week" data-w="69"><h3><span class="wnum">W69</span>CI/CD<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w69-1"><span>GitHub Actions 基本結構（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w69-2"><span>自動測試與部署流程（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w69-3"><span>部署失敗如何看 log（1.5h）</span></label>
+            <p class="out">產出：push 即自動部署</p></article>
+        <article class="week" data-w="70"><h3><span class="wnum">W70</span>成本與架構<span class="badge">整合</span><span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w70-1"><span>補齊 W63–W69 落後任務（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w70-2"><span>成本估算與架構取捨（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w70-3"><span>更新架構圖（2h）</span></label>
+            <p class="out">產出：含成本的架構圖</p></article>
+    </section>
+
+    <section class="phase">
+        <h2>階段八｜Python 與機器學習</h2>
+        <p class="sub">W71–W78 ｜ 對應：Machine Learning for Data Mining</p>
+        <article class="week" data-w="71"><h3><span class="wnum">W71</span>Python 基礎<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w71-1"><span>語法對比 Java / JS：縮排、型別、list 與 dict（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w71-2"><span>函式與 comprehension（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w71-3"><span>把一個舊練習用 Python 重寫（1.5h）</span></label>
+            <p class="out">產出：Python 版舊練習</p></article>
+        <article class="week" data-w="72"><h3><span class="wnum">W72</span>pandas<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w72-1"><span>Series 與 DataFrame（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w72-2"><span>讀 CSV、選欄、篩選（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w72-3"><span>groupby 與聚合（1.5h）</span></label>
+            <p class="out">產出：DataFrame 分析筆記</p></article>
+        <article class="week" data-w="73"><h3><span class="wnum">W73</span>探索性分析<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w73-1"><span>缺失值與離群值處理（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w73-2"><span>直方圖、散佈圖、箱型圖（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w73-3"><span>對自己專案資料做 EDA（1.5h）</span></label>
+            <p class="out">產出：EDA 圖表組</p></article>
+        <article class="week" data-w="74"><h3><span class="wnum">W74</span>ML 概念<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w74-1"><span>監督式與非監督式（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w74-2"><span>迴歸與分類（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w74-3"><span>特徵與標籤、訓練與測試的概念（2h）</span></label>
+            <p class="out">產出：能舉例說明四種問題類型</p></article>
+        <article class="week" data-w="75"><h3><span class="wnum">W75</span>第一個模型<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w75-1"><span>scikit-learn 流程：fit 與 predict（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w75-2"><span>線性迴歸實作（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w75-3"><span>用專案資料做預測（1.5h）</span></label>
+            <p class="out">產出：一個可跑的模型</p></article>
+        <article class="week" data-w="76"><h3><span class="wnum">W76</span>模型評估<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w76-1"><span>train / test split 與交叉驗證（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w76-2"><span>accuracy / precision / recall（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w76-3"><span>混淆矩陣解讀（1.5h）</span></label>
+            <p class="out">產出：一份評估報告</p></article>
+        <article class="week" data-w="77"><h3><span class="wnum">W77</span>過擬合<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w77-1"><span>過擬合與欠擬合的表現（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w77-2"><span>正則化與簡化模型（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w77-3"><span>用不同參數比較結果（2h）</span></label>
+            <p class="out">產出：參數比較表</p></article>
+        <article class="week" data-w="78"><h3><span class="wnum">W78</span>ML 小專案<span class="badge">整合</span><span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w78-1"><span>補齊 W71–W77 落後任務（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w78-2"><span>完成一個完整 ML 小專案（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w78-3"><span>寫 2 頁分析報告（2h）</span></label>
+            <p class="out">產出：ML 小專案 + 報告</p></article>
+    </section>
+
+    <section class="phase">
+        <h2>階段九｜應用科目與軟技能</h2>
+        <p class="sub">W79–W88 ｜ 對應：Electronic Commerce Strategy、選修、組合必修（研究方法、溝通）</p>
+        <article class="week" data-w="79"><h3><span class="wnum">W79</span>電商流程<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w79-1"><span>購物車資料模型（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w79-2"><span>下單與庫存扣減流程（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w79-3"><span>在自己專案加購物車（1.5h）</span></label>
+            <p class="out">產出：可加入購物車</p></article>
+        <article class="week" data-w="80"><h3><span class="wnum">W80</span>電商營運<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w80-1"><span>轉換漏斗與關鍵指標（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w80-2"><span>SEO meta、sitemap、結構化資料（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w80-3"><span>A/B test 概念（2h）</span></label>
+            <p class="out">產出：基本 SEO 設定</p></article>
+        <article class="week" data-w="81"><h3><span class="wnum">W81</span>專案管理<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w81-1"><span>scope、WBS、里程碑（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w81-2"><span>時間估算與風險登記（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w81-3"><span>寫一頁計劃書（1.5h）</span></label>
+            <p class="out">產出：一頁計劃書</p></article>
+        <article class="week" data-w="82"><h3><span class="wnum">W82</span>創新管理<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w82-1"><span>diffusion of innovation（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w82-2"><span>讀 2 個科技採用案例（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w82-3"><span>寫 500 字心得（1.5h）</span></label>
+            <p class="out">產出：案例心得</p></article>
+        <article class="week" data-w="83"><h3><span class="wnum">W83</span>學術閱讀<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w83-1"><span>論文結構 IMRaD（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w83-2"><span>讀 2 篇與自己專案相關的 paper（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w83-3"><span>做閱讀筆記（2h）</span></label>
+            <p class="out">產出：2 篇論文筆記</p></article>
+        <article class="week" data-w="84"><h3><span class="wnum">W84</span>引用與學術誠信<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w84-1"><span>APA 格式與 in-text citation（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w84-2"><span>plagiarism 與 paraphrasing（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w84-3"><span>寫 500 字 literature review（3h）</span></label>
+            <p class="out">產出：文獻回顧初稿</p></article>
+        <article class="week" data-w="85"><h3><span class="wnum">W85</span>研究方法<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w85-1"><span>qualitative 與 quantitative（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w85-2"><span>問卷設計與抽樣（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w85-3"><span>設計一個小研究（1.5h）</span></label>
+            <p class="out">產出：研究設計一頁</p></article>
+        <article class="week" data-w="86"><h3><span class="wnum">W86</span>技術寫作<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w86-1"><span>報告大綱與論證結構（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w86-2"><span>圖表標題與引用（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w86-3"><span>寫 1000 字（3h）</span></label>
+            <p class="out">產出：報告 1000 字</p></article>
+        <article class="week" data-w="87"><h3><span class="wnum">W87</span>簡報與表達<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w87-1"><span>8 頁簡報結構（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w87-2"><span>圖表與關鍵訊息（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w87-3"><span>5 分鐘錄影練習（3h）</span></label>
+            <p class="out">產出：簡報 + 錄影</p></article>
+        <article class="week" data-w="88"><h3><span class="wnum">W88</span>報告擴寫<span class="badge">整合</span><span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w88-1"><span>補齊 W79–W87 落後任務（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w88-2"><span>報告擴寫到 2000 字（2.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w88-3"><span>按回饋修改（2h）</span></label>
+            <p class="out">產出：2000 字報告初稿</p></article>
+    </section>
+
+    <section class="phase">
+        <h2>階段十｜專業實踐與收尾</h2>
+        <p class="sub">W89–W96 ｜ 對應：Professional Ethics、Business Communication in Chinese、Integrated Study（開學後並行，負荷已調低）</p>
+        <article class="week" data-w="89"><h3><span class="wnum">W89</span>專業倫理<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w89-1"><span>隱私與資料保護（PDPO 與 GDPR 概念）（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w89-2"><span>專業責任與利益衝突（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w89-3"><span>寫 300 字反思（2h）</span></label>
+            <p class="out">產出：倫理反思短文</p></article>
+        <article class="week" data-w="90"><h3><span class="wnum">W90</span>AI 倫理<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w90-1"><span>偏見、透明性、問責（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w90-2"><span>知識產權與生成式 AI（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w90-3"><span>為自己的 ML 專案寫倫理段落（2h）</span></label>
+            <p class="out">產出：ML 專案倫理段落</p></article>
+        <article class="week" data-w="91"><h3><span class="wnum">W91</span>中文商用寫作<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w91-1"><span>書信與電郵格式（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w91-2"><span>報告語氣與敬語（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w91-3"><span>寫一頁中文項目摘要（2.5h）</span></label>
+            <p class="out">產出：中文摘要</p></article>
+        <article class="week" data-w="92"><h3><span class="wnum">W92</span>技術文件與履歷<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w92-1"><span>README 結構：安裝 / 使用 / 架構（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w92-2"><span>CV 與 LinkedIn 的技術描述（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w92-3"><span>更新個人資料（1.5h）</span></label>
+            <p class="out">產出：更新版 CV</p></article>
+        <article class="week" data-w="93"><h3><span class="wnum">W93</span>Portfolio<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w93-1"><span>挑 3 個代表作寫專案說明（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w93-2"><span>截圖與架構圖整理（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w93-3"><span>建立 Portfolio 頁面（1.5h）</span></label>
+            <p class="out">產出：Portfolio 頁面</p></article>
+        <article class="week" data-w="94"><h3><span class="wnum">W94</span>示範與面試<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w94-1"><span>錄 2 分鐘 demo（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w94-2"><span>3 分鐘自我介紹：為甚麼讀 IT（1.5h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w94-3"><span>模擬問答 10 題（2h）</span></label>
+            <p class="out">產出：demo 影片 + 自我介紹稿</p></article>
+        <article class="week" data-w="95"><h3><span class="wnum">W95</span>全年檢視<span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w95-1"><span>逐階段檢查產出是否齊全（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w95-2"><span>標記仍未懂的題目（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w95-3"><span>列出開學前要複習的清單（1.5h）</span></label>
+            <p class="out">產出：弱點清單 v2</p></article>
+        <article class="week" data-w="96"><h3><span class="wnum">W96</span>收尾與下一步<span class="badge">整合</span><span class="wdate"></span></h3>
+            <label class="task"><input type="checkbox" data-id="w96-1"><span>確認入學註冊、時間表、學費（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w96-2"><span>把全年筆記整理成可搜尋的知識庫（2h）</span></label>
+            <label class="task"><input type="checkbox" data-id="w96-3"><span>寫下入學後頭 4 週的目標（1.5h）</span></label>
+            <p class="out">產出：入學準備完成</p></article>
+    </section>
+
+</main>
+<script>
+    (function(){
+        var KEY='iswt96-v1', SKEY='iswt96-start', DEFAULT='2027-01-04';
+        var boxes=[].slice.call(document.querySelectorAll('input[type=checkbox]'));
+        var state={};
+        try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){state={}}
+
+        var dateInput=document.getElementById('start');
+        var startVal=DEFAULT;
+        try{startVal=localStorage.getItem(SKEY)||DEFAULT}catch(e){}
+        dateInput.value=startVal;
+
+        function pad(n){return n<10?'0'+n:''+n}
+        function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+        function base(){var p=(dateInput.value||DEFAULT).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+
+        function paintDates(){
+            var b=base(), today=new Date(); today.setHours(0,0,0,0);
+            [].slice.call(document.querySelectorAll('article.week')).forEach(function(a){
+                var n=parseInt(a.dataset.w,10);
+                var s=new Date(b.getTime()); s.setDate(s.getDate()+7*(n-1));
+                var e=new Date(s.getTime()); e.setDate(e.getDate()+6);
+                a.querySelector('.wdate').textContent=fmt(s)+' ~ '+fmt(e).slice(5);
+                if(today>=s && today<=e){a.classList.add('now')}else{a.classList.remove('now')}
+            });
+        }
+
+        function paintProgress(){
+            var n=0;
+            boxes.forEach(function(b){
+                b.checked=!!state[b.dataset.id];
+                if(b.checked)n++;
+            });
+            document.getElementById('bar').style.width=(n/boxes.length*100)+'%';
+            document.getElementById('txt').textContent=n+' / '+boxes.length;
+        }
+
+        boxes.forEach(function(b){
+            b.addEventListener('change',function(){
+                state[b.dataset.id]=b.checked;
+                try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+                paintProgress();
+            });
+        });
+
+        dateInput.addEventListener('change',function(){
+            try{localStorage.setItem(SKEY,dateInput.value)}catch(e){}
+            paintDates();
+        });
+
+        document.getElementById('reset').addEventListener('click',function(){
+            if(!confirm('清除所有勾選？'))return;
+            state={};
+            try{localStorage.removeItem(KEY)}catch(e){}
+            paintProgress();
+        });
+
+        paintDates();
+        paintProgress();
+    })();
+</script>
+</body>
+</html>
