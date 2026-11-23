@@ -9,11 +9,7 @@ public class Lesson4MethodPractice {
 
     // A2 判斷是否為偶數
     public static boolean isEven(int n) {
-        if (n % 2 == 0) {
-            return true;
-        } else {
-            return false;
-        }
+        return (n % 2 == 0);
     }
 
     // A3 回傳兩數中較大的那一個
@@ -71,7 +67,6 @@ public class Lesson4MethodPractice {
         }
         return result;                                       // 交回整個陣列
     }
-// ... existing code ...
 
     public static void main(String[] args) {
         // A 組：基本回傳
