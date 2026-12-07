@@ -8,10 +8,27 @@ public class Student {
 
     // 方法 method：直接用「自己的」欄位算，所以不加 static
     boolean isPass() {
-        return score >= 60;
+        return this.score >= 60;
     }
 
     void introduce() {
         System.out.println("我是 " + name + "，分數 " + score);
+    }
+
+    void addBonus(int points) {
+        this.score = score + points;
+    }
+
+    void rename(String newName) {
+        this.name = newName;
+    }
+
+    void resetScore() {
+        this.score = 0;
+    }
+
+    void debugScore(int score) {
+        System.out.println(score);
+        System.out.println(this.score);
     }
 }

@@ -39,3 +39,33 @@
 - `this` = the object that the method was called on
 - shadowing = a parameter hiding a field that has the same name
 - pass-by-value = Java always copies. For an object the copy is the address, so the two variables share one object.
+
+### Fields, parameters and local variables
+- Identity comes from where a variable is DECLARED, not where it is used. Outside every method -> field. In the parentheses -> parameter. In the braces -> local variable.
+- A field used inside a method is still a field. `int old = score;` contains a local (`old`) and a field (`score`) on the same line.
+- Lifetime: a field lives as long as its object; a parameter and a local variable die when the method returns.
+- Nothing given: a field gets a default (`0`, `0.0`, `false`, `'\u0000'`, `null`); a parameter always has a value because the caller supplies it; a local variable is a compile error.
+
+### Shadowing
+- A parameter with the same name as a field hides the field. Name lookup runs from the innermost scope outwards and stops at the first match, so the parameter wins.
+- Shadowing hides the field; it never changes or deletes it. `score = score + 10;` inside `addBonus(int score)` leaves the field untouched.
+- `this.` skips the inner scope and forces the field. `this.` can only name a field, so `this.points` fails when `points` is a parameter.
+- Preferred style: rename the parameter (`int points`) so no shadowing exists at all.
+- `debugScore(3)` with field 7 prints 3 then 7: the bare name prints the parameter, `this.score` prints the field.
+
+### What I got wrong
+- I thought an object "packages" its field values at `new` time. It does not: the receiver left of the dot decides which object's fields a method reads, at call time.
+- I said a parameter with no value defaults to 0. A parameter always has a value, because the caller supplies it.
+- I called a field a local variable just because it was used inside a method.
+- I read `println(value)` as printing the field. Lookup is innermost-first, so the local wins.
+- I said `static` means "cannot change". `static` means it belongs to the class, not to any object, so a static method has no `this` and cannot read `score`.
+- I fixed `points = points + score;` by writing `this.points = ...`. `this.` only names fields; the fix is to assign to `score`.
+
+### Words to remember
+- declared / initialized / assigned
+- field / parameter / argument / local variable
+- shadowing = the inner name hides the outer one; innermost scope first
+- `this` = the receiver, the object left of the dot
+- `static` = belongs to the class, no `this`
+- "variable x might not have been initialized" = a local variable was read before being given a value
+- "non-static variable score cannot be referenced from a static context" = a static method tried to read a field without an object
